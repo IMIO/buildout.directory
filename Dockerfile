@@ -6,7 +6,8 @@ ENV PIP=26.3 \
   SETUPTOOLS=84.2.1 \
   WHEEL=0.48.0 \
   PLONE_MAJOR=6.2 \
-  PLONE_VERSION=6.2.3
+  PLONE_VERSION=6.2.3 \
+  PY_SPY=0.4.0
 
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -29,7 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   python3-pip \
   wget \
   zlib1g-dev \
-  && pip3 install --no-cache-dir pip==$PIP setuptools==$SETUPTOOLS zc.buildout==$ZC_BUILDOUT py-spy --break-system-packages
+  && pip3 install --no-cache-dir pip==$PIP setuptools==$SETUPTOOLS zc.buildout==$ZC_BUILDOUT py-spy==$PY_SPY --break-system-packages
 
 WORKDIR /plone
 
@@ -49,7 +50,11 @@ ENV PIP=26.3 \
   HOSTNAME_HOST=local \
   PROJECT_ID=smartweb \
   PLONE_EXTENSION_IDS=plone.app.caching:default,plonetheme.barceloneta:default,imio.directory.policy:default \
-  DEFAULT_LANGUAGE=fr
+  DEFAULT_LANGUAGE=fr \
+  OTEL_SERVICE_NAME=directory \
+  OTEL_PYTHON_WSGI_EXCLUDED_URLS='^/ok$,[+]{2}(webresource|resource|plone|theme)[+]{2}' \
+  OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+  OTEL_TRACES_SAMPLER_ARG=0.1
 
 VOLUME /data/blobstorage
 WORKDIR /plone
