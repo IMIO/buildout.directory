@@ -1,6 +1,19 @@
 1.6.20 (unreleased)
 -------------------
 
+- imio.directory.core 2.1.0
+
+    - WEB-4542 : Fix the ``contact_type`` catalog metadata: it read a ``contact_type`` attribute that
+      contacts do not have, so it was always empty (``metadata_fields=contact_type`` gave ``null``,
+      ``@search-filters`` gave no contact type). An indexer now gives the contact ``type``.
+      The upgrade step fills it on existing contacts.
+      [boulch]
+
+    - WEB-4543 : Add an optional ``smartweb_site_url`` field on entities: the URL of the public
+      SmartWeb site of the entity (http or https). Only a Manager changes it (``cmf.ManagePortal``);
+      everyone reads it, the REST API included, so that mcp-omnia links its answers to that website.
+      [boulch]
+
 - WEB-4533 : Plone 6.2.3 migration. Extend the Plone 6.2.3 pins and the pins and
   sources of buildout.smartweb.
   [boulch]
