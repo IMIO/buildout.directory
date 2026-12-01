@@ -398,12 +398,11 @@ The Solr container downloads the `directory` core configuration from
 buildout.smartweb when it starts, so the test needs network access.
 `tests/log_allowlist.txt` lists the log records that are expected, and why.
 
-Last run 2026-11-24, on `plone62` with collective.schedulefield,
-collective.autopublishing and collective.upgrade no longer checked out (the
-image installs 2.0.0, 2.0.0 and 3.0.0, and checks out only
-collective.exportimport, imio.helpers and imio.pyutils): 13 passed (the 11
-generic checks, no pending upgrade step included, and the 2 Directory
-tests).
+Last run 2026-12-01, on `main` and buildout.smartweb's `main`, with
+imio.pyutils no longer checked out (the image installs 1.3.0, and checks out
+only collective.exportimport, imio.directory.core, from `main`, and
+imio.helpers): 13 passed (the 11 generic checks, no pending upgrade step
+included, and the 2 Directory tests).
 
 **On CI**: each push to `main` runs `staging.yml`. It builds the image once
 as `:{short_sha}`, tests it with `tests.yml`, scans it with trivy, and tags it
