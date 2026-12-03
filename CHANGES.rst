@@ -1,4 +1,4 @@
-1.7.1 (unreleased)
+1.7.1 (2026-12-03)
 ------------------
 
 - Trace less: check out plone.observability from a fork (as buildout.smartweb) until a
