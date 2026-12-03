@@ -1,7 +1,9 @@
 1.7.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Trace less: check out plone.observability from a fork (as buildout.smartweb) until a
+  release names the root request span after the HTTP method alone
+  [remdub]
 
 
 1.7.0 (2026-12-01)
