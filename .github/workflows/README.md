@@ -1,11 +1,11 @@
 # CI/CD Workflows
 
-This repository uses GitHub Actions to build, publish, and deploy the Directory Docker image across three environments: **dev**, **staging**, and **production**.
+This repository uses GitHub Actions to build, publish, and deploy the Directory Docker image across two environments: **staging** and **production**.
 
 All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rely on four external tools:
 
 - **Harbor** — Docker image registry
-- **Rundeck** — deployment orchestration (dev and production)
+- **Rundeck** — deployment orchestration (production)
 - **ArgoCD** — Kubernetes staging deployment (GitOps)
 - **Mattermost** — notifications
 
@@ -15,10 +15,6 @@ All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rel
 
 ```mermaid
 flowchart TD
-    A[push to dev branch] -->|dev.yml| B[Build image :dev]
-    B --> C[Push to Harbor]
-    C --> D[Deploy to dev via Rundeck]
-
     E[push to main branch] -->|staging.yml| F[Build & push image :short_sha]
     F --> G[Test image :short_sha]
     G --> R[Tag image :staging]
@@ -31,7 +27,7 @@ flowchart TD
     style K fill:#f5a623,color:#000
     style L fill:#7ed321,color:#000
 
-    note1[" ⚠️ Commits from zest.releaser\n'Preparing release' and\n'Back to development:'\nare skipped by dev.yml and staging.yml"]
+    note1[" ⚠️ Commits from zest.releaser\n'Preparing release' and\n'Back to development:'\nare skipped by staging.yml"]
     style note1 fill:#fffbe6,stroke:#d4b300,color:#333
 ```
 
@@ -68,7 +64,7 @@ make release
 4. Create git tag `X.Y.Z`
 5. Commit with message `"Back to development: X.Y.(Z+1)"` ← *skipped by CI*
 
-The two automatic commits are intentionally excluded from the CI builds (see the `if:` condition in `dev.yml` and `staging.yml`) to avoid spurious deployments.
+The two automatic commits are intentionally excluded from the CI builds (see the `if:` condition in `staging.yml`) to avoid spurious deployments.
 
 ### Standard release vs quick release
 
@@ -90,43 +86,11 @@ flowchart LR
 
 ---
 
-## dev.yml — Publish and deploy dev image
-
-**Trigger:** push to the `dev` branch (tags excluded), or manual via `workflow_dispatch`.
-
-**Skip condition:** the job is skipped if the commit message contains `"Preparing release"` or `"Back to development:"` — these are the two automatic commits created by `zest.releaser` during a release cycle.
-
-**Jobs:**
-
-```mermaid
-sequenceDiagram
-    participant GH as GitHub
-    participant Harbor
-    participant Mattermost
-    participant Rundeck
-
-    GH->>Harbor: Build & push :dev and :dev-{run_number}
-    Harbor-->>Mattermost: Notify build result
-    GH->>Rundeck: Trigger deploy job (RUNDECK_DEPLOY_DEV_JOB_ID)
-    Rundeck-->>Mattermost: Notify deploy result
-```
-
-| Step | Action used |
-|------|-------------|
-| Build & push image | `IMIO/gha/build-push-notify@v6` |
-| Deploy via Rundeck | `IMIO/gha/rundeck-notify@v6` |
-
-**Image tags produced:**
-- `:dev`
-- `:dev-{run_number}`
-
----
-
 ## staging.yml — Publish and deploy staging image
 
 **Trigger:** push to the `main` branch (tags excluded), or manual via `workflow_dispatch`.
 
-**Skip condition:** same as `dev.yml` — zest.releaser commits are ignored.
+**Skip condition:** the job is skipped if the commit message contains `"Preparing release"` or `"Back to development:"` — these are the two automatic commits created by `zest.releaser` during a release cycle.
 
 Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that image without building it again; only if the tests pass does `promote` add the `:staging` tags, so a failing image is never tagged nor deployed, and `prod.yml` never promotes it. Then `IMIO/gha/k8s-update-tag` writes the commit's short SHA as `image.tag` in `staging/annuaire/values.yaml` of the ArgoCD repository, which ArgoCD rolls out to the Kubernetes staging.
 
@@ -146,7 +110,7 @@ Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that im
 
 ## tests.yml — Test the image
 
-**Trigger:** pull request, manual via `workflow_dispatch`, or called by `staging.yml` (`workflow_call`), which passes `image_name`/`image_tag` so the pushed image is tested instead of being built again. It does not gate `dev.yml` yet: the `dev` branch is still on Plone 6.1, which these tests have never run on. Once `dev` is on Plone 6.2, `dev.yml` can follow `staging.yml`, so a failing image never gets the `:dev` tag.
+**Trigger:** pull request, manual via `workflow_dispatch`, or called by `staging.yml` (`workflow_call`), which passes `image_name`/`image_tag` so the pushed image is tested instead of being built again.
 
 It calls the reusable workflow `IMIO/gha-workflows/.github/workflows/plone-image-test.yml`, which builds the image from `tests/docker-compose.test.yml`, boots it with Postgres, memcached and Solr, and runs the generic checks of `IMIO/gha/plone-image-test-notify` plus `tests/test_directory.py`. The Solr container downloads the `directory` core configuration from buildout.smartweb when it starts. Locally: `make test`.
 
@@ -173,9 +137,8 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 | `SMARTWEB_HARBOR_USERNAME` | all | Harbor login |
 | `SMARTWEB_HARBOR_PASSWORD` | all | Harbor password |
 | `SMARTWEB_MATTERMOST_WEBHOOK_URL` | all | Mattermost notification webhook |
-| `RUNDECK_URL` | dev.yml, prod.yml | Rundeck instance URL |
-| `SMARTWEB_RUNDECK_TOKEN` | dev.yml, prod.yml | Rundeck API token |
-| `RUNDECK_DEPLOY_DEV_JOB_ID` | dev.yml | Rundeck job ID for dev deployment |
+| `RUNDECK_URL` | prod.yml | Rundeck instance URL |
+| `SMARTWEB_RUNDECK_TOKEN` | prod.yml | Rundeck API token |
 | `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml | ArgoCD repository token name |
 | `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml | ArgoCD repository access token |
 | `SMARTWEB_ARGOCD_REPO_URL` | staging.yml | ArgoCD repository URL |

@@ -227,8 +227,8 @@ git branch, so the order matters:
 - [x] `staging.yml`: test the image before tagging it, as `plone62.yml` did
   (2026-12-01), so a failing image never gets the `:staging` tag, is never
   deployed to staging, and is never promoted to production.
-- [ ] `dev.yml`: the same, once the `dev` branch is on Plone 6.2 (it is still
-  on Plone 6.1.4).
+- [x] `dev.yml`: deleted instead (2026-12-05), with its section in
+  `.github/workflows/README.md`.
 
 ## What changed in buildout.directory
 
