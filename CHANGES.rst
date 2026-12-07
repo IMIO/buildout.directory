@@ -1,7 +1,13 @@
 1.7.2 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- imio.directory.policy 2.0.1
+
+    - SUP-58263 : Fix the contact categories field: it gave a plain select with a single value since
+      ``collective.z3cform.select2`` 4.0.0, so saving a contact kept only one of its categories.
+      Taxonomy fields are edited again in the Plone select2 widget, with several values:
+      a ``collective.monkeypatcher`` patch replaces ``collective.z3cform.select2``.
+      [boulch]
 
 
 1.7.1 (2026-12-03)
