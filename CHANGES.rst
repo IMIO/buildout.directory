@@ -1,4 +1,4 @@
-1.7.2 (unreleased)
+1.7.2 (2026-12-07)
 ------------------
 
 - imio.directory.policy 2.0.1
