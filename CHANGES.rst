@@ -1,4 +1,4 @@
-1.7.3 (unreleased)
+1.7.3 (2026-12-09)
 ------------------
 
 - Drop the plone.observability fork checkout: 2.0.0 is released
