@@ -1,7 +1,8 @@
 1.7.3 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Drop the plone.observability fork checkout: 2.0.0 is released
+  [remdub]
 
 
 1.7.2 (2026-12-07)
