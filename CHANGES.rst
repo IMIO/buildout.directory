@@ -1,7 +1,9 @@
 1.7.4 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- plone.observability 2.0.1, from the buildout.smartweb pins: request metrics count
+  logged-in requests as ``auth="authenticated"`` (they all counted as ``anonymous``)
+  [remdub]
 
 
 1.7.3 (2026-12-09)
