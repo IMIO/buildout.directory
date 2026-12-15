@@ -1,6 +1,11 @@
 1.7.4 (unreleased)
 ------------------
 
+- Plone 6.2.4: security fixes of Plone Security Hotfix 20261215 (CMFPlone, CMFEditions,
+  CMFDiffTool, plone.app.standardtiles, plone.tiles, plone.app.portlets, plone.app.event,
+  plone.protect, AccessControl). Docker image on plone-base 6.2.4 and zc.buildout 6.1.0
+  [thomlamb]
+
 - plone.observability 2.0.1, from the buildout.smartweb pins: request metrics count
   logged-in requests as ``auth="authenticated"`` (they all counted as ``anonymous``)
   [remdub]
