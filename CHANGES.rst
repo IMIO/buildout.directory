@@ -1,7 +1,10 @@
 1.7.5 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- WEB-4554 : plone.observability 2.1.0, from the buildout.smartweb pins, no longer checked
+  out from a fork: a ``gc.pause`` span fills the gap a long garbage collection leaves in a
+  trace, and Plone pages get their ``viewletmanager`` and ``viewlet`` spans
+  [remdub]
 
 
 1.7.4-quick (2026-12-15)
