@@ -1,4 +1,4 @@
-1.7.5 (unreleased)
+1.7.5 (2026-12-23)
 ------------------
 
 - pas.plugins.kimug 2.0.1, from the buildout.smartweb pins
