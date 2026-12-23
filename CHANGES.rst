@@ -1,6 +1,21 @@
 1.7.5 (unreleased)
 ------------------
 
+- pas.plugins.kimug 2.0.1, from the buildout.smartweb pins
+
+    - Support Plone 6.2 / Python >=3.11 only
+      [remdub]
+
+    - WEB-4556 : Fix the settings check of the control panel, which reported an
+      error when the Keycloak client has a relative redirect URI
+      (``/acl_users/oidc/callback``): resolve it against the root URL of the client,
+      as Keycloak does. Name the plugin in the logged error.
+      [remdub]
+
+    - WEB-4557 : Import the members of every group listed in ``allowed_groups`` with
+      ``@@keycloak_users``. Only the first group found in Keycloak was imported.
+      [remdub]
+
 - WEB-4554 : plone.observability 2.1.0, from the buildout.smartweb pins, no longer checked
   out from a fork: a ``gc.pause`` span fills the gap a long garbage collection leaves in a
   trace, and Plone pages get their ``viewletmanager`` and ``viewlet`` spans
