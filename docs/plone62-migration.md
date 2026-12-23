@@ -406,6 +406,6 @@ included, and the 2 Directory tests).
 
 **On CI**: each push to `main` runs `staging.yml`. It builds the image once
 as `:{short_sha}`, tests it with `tests.yml`, scans it with trivy, and tags it
-`:staging` only if the tests pass; only then does Rundeck deploy it to
+`:staging` only if the tests pass; only then does ArgoCD deploy it to
 staging. See
 [the CI/CD workflows](../.github/workflows/README.md#stagingyml--publish-and-deploy-staging-image).

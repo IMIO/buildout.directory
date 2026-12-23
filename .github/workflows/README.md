@@ -1,12 +1,11 @@
 # CI/CD Workflows
 
-This repository uses GitHub Actions to build, publish, and deploy the Directory Docker image across two environments: **staging** and **production**.
+This repository uses GitHub Actions to build, publish, and deploy the Directory Docker image to two environments: **staging** and **production**.
 
-All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rely on four external tools:
+All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rely on three external tools:
 
 - **Harbor** — Docker image registry
-- **Rundeck** — deployment orchestration (production)
-- **ArgoCD** — Kubernetes staging deployment (GitOps)
+- **ArgoCD** — Kubernetes staging and production deployment (GitOps)
 - **Mattermost** — notifications
 
 ---
@@ -20,12 +19,8 @@ flowchart TD
     G --> R[Tag image :staging]
     R --> H[Update k8s staging tag via ArgoCD repo]
 
-    I[push a git tag] -->|prod.yml| J{quick release?\ntag ends with -quick}
-    J -- No --> K[Schedule deploy\nnext day at 3:00 AM]
-    J -- Yes --> L[Deploy immediately]
-
-    style K fill:#f5a623,color:#000
-    style L fill:#7ed321,color:#000
+    I[push a git tag] -->|prod.yml| J[Tag image :git tag]
+    J --> K[Update k8s prod tag via ArgoCD repo]
 
     note1[" ⚠️ Commits from zest.releaser\n'Preparing release' and\n'Back to development:'\nare skipped by staging.yml"]
     style note1 fill:#fffbe6,stroke:#d4b300,color:#333
@@ -66,23 +61,11 @@ make release
 
 The two automatic commits are intentionally excluded from the CI builds (see the `if:` condition in `staging.yml`) to avoid spurious deployments.
 
-### Standard release vs quick release
+### Deployment to production
 
-```mermaid
-flowchart LR
-    A[make release\ncreates tag X.Y.Z] --> B[prod.yml triggers]
-    B --> C{tag ends with -quick?}
+Pushing the tag deploys to production **right away**: `prod.yml` runs and ArgoCD rolls out the new image. Nothing is scheduled overnight, so only release when a production rollout is acceptable.
 
-    C -- No\ntag: 1.5.29 --> D["Rundeck schedules deploy\nnext day at 3:00 AM 🌙"]
-    C -- Yes\ntag: 1.5.29-quick --> E["Rundeck deploys\nimmediately ⚡"]
-
-    style D fill:#f5a623,color:#000
-    style E fill:#7ed321,color:#000
-```
-
-**Standard release** (`make release` → tag `X.Y.Z`): production is updated overnight, during low-traffic hours.
-
-**Quick release** (`make release` → tag `X.Y.Z-quick`): use this only for **urgent hotfixes** that cannot wait until the next morning. Production is deployed right away.
+The `-quick` suffix of older tags (e.g. `1.7.4-quick`) has no effect any more: don't add it.
 
 ---
 
@@ -120,10 +103,17 @@ It calls the reusable workflow `IMIO/gha-workflows/.github/workflows/plone-image
 
 **Trigger:** any git tag push, or manual via `workflow_dispatch`.
 
-This workflow does **not** rebuild the image. It promotes the already-validated `:staging` image to production by re-tagging it. The heavy lifting is delegated to a shared reusable workflow:
-`IMIO/gha-workflows/.github/workflows/promote-staging-to-production.yml@v1`
+This workflow does **not** rebuild the image. It promotes the already-validated `:staging` image to production by re-tagging it as `:{git tag}`. Then it writes the git tag as `image.tag` in `prod/annuaire/values.yaml` of the ArgoCD repository, which ArgoCD rolls out right away.
 
-**Quick release flag:** if the tag ends with `-quick` (e.g. `1.5.29-quick`), `quick_release` is set to `true` and the deployment happens immediately. Otherwise, Rundeck schedules it for the next day at 3:00 AM.
+The job runs only on a tag ref: a manual run from a branch does nothing.
+
+| Step | Action used |
+|------|-------------|
+| Tag image | `IMIO/gha/tag-notify@v8` |
+| Update k8s production tag | `IMIO/gha/k8s-update-tag@v5` |
+
+**Image tags produced:**
+- `:{git tag}` (e.g. `:1.7.5`)
 
 ---
 
@@ -137,11 +127,9 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 | `SMARTWEB_HARBOR_USERNAME` | all | Harbor login |
 | `SMARTWEB_HARBOR_PASSWORD` | all | Harbor password |
 | `SMARTWEB_MATTERMOST_WEBHOOK_URL` | all | Mattermost notification webhook |
-| `RUNDECK_URL` | prod.yml | Rundeck instance URL |
-| `SMARTWEB_RUNDECK_TOKEN` | prod.yml | Rundeck API token |
-| `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml | ArgoCD repository token name |
-| `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml | ArgoCD repository access token |
-| `SMARTWEB_ARGOCD_REPO_URL` | staging.yml | ArgoCD repository URL |
+| `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml, prod.yml | ArgoCD repository token name |
+| `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml, prod.yml | ArgoCD repository access token |
+| `SMARTWEB_ARGOCD_REPO_URL` | staging.yml, prod.yml | ArgoCD repository URL |
 
 ### Repository variables
 
@@ -149,5 +137,3 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 |----------|---------|---------|
 | `IMAGE_NAME` | prod.yml, staging.yml | Docker image name (`web/smartweb/directory`) |
 | `IMAGE_TAG_STAGING` | prod.yml | Source tag to promote from staging |
-| `IMAGE_TAG_PRODUCTION` | prod.yml | Target tag for production |
-| `RUNDECK_JOB_ID` | prod.yml | Rundeck job ID for production deployment |
